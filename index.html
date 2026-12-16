@@ -196,7 +196,7 @@ dialog.sent .done{display:block}
 <footer class="foot">Terra is a concept. All specs and the booking form are demo data.</footer>
 
 <dialog id="dlg" aria-labelledby="dh">
-  <form method="dialog" id="frm" novalidate>
+  <form method="dialog" id="frm">
     <h2 id="dh">Book a Test Drive</h2>
     <p class="note">Demo form. Nothing is sent or stored.</p>
     <label>Full name<input name="n" autocomplete="name" required></label>
@@ -213,13 +213,25 @@ dialog.sent .done{display:block}
 <script>
 (function(){
   var root=document.documentElement, dlg=document.getElementById('dlg'), frm=document.getElementById('frm'), opener=null;
-  function openD(e){opener=e.currentTarget;dlg.classList.remove('sent');frm.reset();dlg.showModal();requestAnimationFrame(function(){dlg.classList.add('in')});}
+  var nameInput=frm.elements.n, emailInput=frm.elements.e, dateInput=frm.elements.d;
+  function localToday(){
+    var now=new Date(), year=now.getFullYear(), month=String(now.getMonth()+1).padStart(2,'0'), day=String(now.getDate()).padStart(2,'0');
+    return year+'-'+month+'-'+day;
+  }
+  dateInput.min=localToday();
+  function openD(e){opener=e.currentTarget;dlg.classList.remove('sent');frm.reset();nameInput.setCustomValidity('');dateInput.setCustomValidity('');dateInput.min=localToday();dlg.showModal();requestAnimationFrame(function(){dlg.classList.add('in')});}
   function closeD(){dlg.classList.remove('in');dlg.close();if(opener)opener.focus();}
   document.querySelectorAll('[data-book]').forEach(function(b){b.addEventListener('click',openD)});
   dlg.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',closeD)});
   dlg.addEventListener('click',function(e){if(e.target===dlg)closeD()});
   dlg.addEventListener('close',function(){dlg.classList.remove('in')});
+  nameInput.addEventListener('input',function(){nameInput.setCustomValidity('')});
+  dateInput.addEventListener('input',function(){dateInput.setCustomValidity('')});
   frm.addEventListener('submit',function(e){e.preventDefault();
+    nameInput.value=nameInput.value.trim();
+    emailInput.value=emailInput.value.trim();
+    nameInput.setCustomValidity(nameInput.value?'':'Please enter your full name.');
+    dateInput.setCustomValidity(dateInput.value && dateInput.value>=dateInput.min?'':'Please choose today or a future date.');
     if(!frm.checkValidity()){frm.reportValidity();return;}
     dlg.classList.add('sent');dlg.querySelector('.done .btn').focus();});
 
