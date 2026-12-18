@@ -54,9 +54,24 @@ h1,h2,h3,p{margin:0}
 .copy{position:absolute;z-index:10;left:6vw;right:6vw;top:max(16vh,104px)}
 h1{font:300 clamp(1.9rem,4.7vw,4.6rem)/1.08 var(--display);letter-spacing:-.02em;max-width:14em}
 .lede{margin-top:1.1rem;color:var(--muted);max-width:28em;font-size:clamp(.95rem,1.2vw,1.1rem)}
-.hint{position:absolute;z-index:10;left:50%;bottom:3.2vh;translate:-50% 0;display:none;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:.85rem}
-.hint i{width:1px;height:34px;background:linear-gradient(var(--teal),transparent)}
+.hint{position:absolute;z-index:10;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 4vh);translate:-50% 0;display:none;flex-direction:column;align-items:center;gap:14px;color:var(--text);font:400 .8rem var(--display);letter-spacing:.14em;text-transform:uppercase;text-align:center;pointer-events:none;opacity:0}
+.hint b{font-weight:400;text-shadow:0 2px 18px rgba(0,0,0,.8);animation:hb 2.4s ease-in-out infinite}
+.mouse{position:relative;width:26px;height:42px;border:1.5px solid var(--teal);border-radius:14px;box-shadow:0 0 22px rgba(34,230,214,.45),inset 0 0 12px rgba(34,230,214,.2)}
+.mouse::before{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:3px;background:var(--teal);animation:wh 1.8s var(--out) infinite}
+.chev{display:flex;flex-direction:column;align-items:center;margin-top:-6px}
+.chev i{width:9px;height:9px;border-right:1.5px solid var(--teal);border-bottom:1.5px solid var(--teal);rotate:45deg;margin-top:-3px;opacity:0;animation:cv 1.8s ease-in-out infinite}
+.chev i:nth-child(2){animation-delay:.2s}
+@keyframes wh{0%{transform:translateY(0);opacity:1}70%{transform:translateY(14px);opacity:0}100%{transform:translateY(0);opacity:0}}
+@keyframes cv{0%{opacity:0;transform:translateY(-4px)}50%{opacity:.9}100%{opacity:0;transform:translateY(6px)}}
+@keyframes hb{0%,100%{opacity:.65}50%{opacity:1}}
 .anim .hint{display:flex}
+/* ring: a glowing turquoise stage that sits under the car while the pieces fly in */
+.ring{display:none;position:absolute;z-index:0;left:50%;top:76%;width:min(78vw,1100px);aspect-ratio:5/1;translate:-50% -50%;border-radius:50%;pointer-events:none;
+  border:2px solid rgba(34,230,214,.7);box-shadow:0 0 50px rgba(34,230,214,.5),0 0 140px rgba(34,230,214,.25),inset 0 0 50px rgba(34,230,214,.3);animation:rp 3.6s ease-in-out infinite}
+.anim .ring{display:block}
+@keyframes rp{0%,100%{filter:brightness(.7);scale:.98}50%{filter:brightness(1.3);scale:1.02}}
+@media (max-aspect-ratio:1/1){.ring{top:66%;width:120vw;aspect-ratio:4/1}.hint{font-size:.72rem}}
+@media (prefers-reduced-motion:reduce){.hint b,.mouse::before,.chev i,.ring{animation:none}}
 .anim .card{opacity:0}
 .specs{position:absolute;z-index:10;left:0;right:0;bottom:4.5vh;margin-inline:auto;width:min(1120px,90vw);display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:0;list-style:none}
 .card{background:rgba(7,22,35,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(34,230,214,.2);border-radius:16px;padding:16px 18px;transition:border-color .25s,box-shadow .3s}
@@ -150,6 +165,7 @@ dialog.sent .done{display:block}
 
 <main id="top">
 <section class="hero" aria-label="Terra">
+  <div class="ring" aria-hidden="true"></div>
   <div class="field"><div class="stage" id="stage">
     <div class="full" role="img" aria-label="Dark grey Terra SUV on a glowing turquoise ring in a navy studio"></div>
     <div class="flash"></div><div class="sweep"></div>
@@ -158,7 +174,7 @@ dialog.sent .done{display:block}
     <h1>Built Piece by Piece.</h1>
     <p class="lede">Terra is a V8 four-wheel-drive SUV with a leather cabin. Scroll to put it together.</p>
   </div>
-  <div class="hint" aria-hidden="true">Scroll<i></i></div>
+  <div class="hint" aria-hidden="true"><span class="mouse"></span><b>Scroll to build it</b><span class="chev"><i></i><i></i></span></div>
   <ul class="specs">
     <li class="card"><b>V8</b><span>Engine</span></li>
     <li class="card"><b><em data-n="520" style="font-style:normal">520</em> HP</b><span>Power</span></li>
@@ -298,7 +314,11 @@ dialog.sent .done{display:block}
       tl.fromTo(s,{x:Math.cos(ang)*r,y:Math.sin(ang)*r*.8,rotation:(rnd()-.5)*(c.small?40:70),scale:1.12},{x:0,y:0,rotation:0,scale:1,duration:dur,ease:'power3.out'},st)
         .fromTo(s,{opacity:0},{opacity:1,duration:.7,ease:'none'},st);
     });
-    tl.to('.hint',{opacity:0,duration:.5},0);
+    /* the hint and ring belong to scroll position, not to timeline time, so the intro below can't hide them */
+    gsap.to('.ring',{opacity:0,ease:'none',immediateRender:false,scrollTrigger:{trigger:document.body,start:0,end:500,scrub:true}});
+    var fadeHint=function(){var y=window.scrollY;if(y>0||hintShown)gsap.set('.hint',{opacity:Math.max(0,1-y/160),y:Math.min(12,y/13),overwrite:'auto'})};
+    var hintShown=false;
+    window.addEventListener('scroll',fadeHint,{passive:true});
     var lock=(n-1)*step+dur;                                   // all slices home
     tl.to('.full',{opacity:1,duration:.05},lock)
       .to(slices,{opacity:0,duration:.05},lock+.1)
@@ -314,6 +334,20 @@ dialog.sent .done{display:block}
       tl.to(v,{x:+el.dataset.n,duration:1.1,ease:'power2.out',onUpdate:function(){el.textContent=v.x.toFixed(d)}},t0+cards.indexOf(el.closest('.card'))*.6);
     });
     tl.to({},{duration:.8});                                   // hold the finished frame
+
+    /* intro: don't leave the first screen empty. Play the first ~30% of the build on its own,
+       stop, and let the scroll cue invite the visitor to finish it. Any user input hands control back. */
+    var introT=lock*.3, touched=false, introOn=false;
+    var intro=tl.tweenTo(introT,{duration:2.8,ease:'power2.out',delay:.5,onStart:function(){introOn=true},
+      onComplete:function(){introOn=false;showHint()}});
+    function showHint(){if(window.scrollY>5)return;hintShown=true;gsap.to('.hint',{opacity:1,y:0,duration:.9,ease:'power2.out',overwrite:'auto'})}
+    gsap.set('.hint',{y:10});gsap.delayedCall(.3,showHint);                         // the cue is there from the very start
+    var stopIntro=function(){touched=true;intro.kill();introOn=false};
+    var evs=['wheel','touchstart','keydown','pointerdown'];
+    evs.forEach(function(e){window.addEventListener(e,stopIntro,{once:true,passive:true})});
+    if(window.scrollY>5){stopIntro();}                     // reloaded half-way down: skip it
+    var onRefresh=function(){if(!touched&&!introOn&&intro.progress()===1&&window.scrollY<5)tl.time(introT)};
+    ScrollTrigger.addEventListener('refresh',onRefresh);
 
     /* tour: the camera flies over the photo, the marker stays put */
     var tour=document.getElementById('tour'), pin=tour.querySelector('.pin'), cam=tour.querySelector('.cam'), mb=tour.querySelector('.mini b'),
@@ -349,7 +383,7 @@ dialog.sent .done{display:block}
     var onSnap=function(){locked=true;snap();};
     loose.addEventListener('terra-snap',onSnap);loose.addEventListener('focus',snap);loose.addEventListener('blur',release);
 
-    var off=[];
+    var off=[function(){window.removeEventListener('scroll',fadeHint)},function(){ScrollTrigger.removeEventListener('refresh',onRefresh);evs.forEach(function(e){window.removeEventListener(e,stopIntro)})}];
     if(c.fine){
       var fx=gsap.quickTo(field,'x',{duration:.9,ease:'power3.out'}),fy=gsap.quickTo(field,'y',{duration:.9,ease:'power3.out'}),
           sx=gsap.quickTo(specs,'x',{duration:1.1,ease:'power3.out'}),sy=gsap.quickTo(specs,'y',{duration:1.1,ease:'power3.out'});
