@@ -1,0 +1,21 @@
+/* preloader: the Terra "T" is built from three pieces while the ring fills with real load progress, then the ring opens like an iris onto the page */
+#pre{position:fixed;inset:0;z-index:100;display:grid;place-items:center;--p:0;--r:-4px;color:var(--text);
+  background:radial-gradient(ellipse at 50% 46%,#0f2a40,#07131f 58%,#030a12);
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,transparent var(--r),#000 calc(var(--r) + 2px));mask-image:radial-gradient(circle at 50% 50%,transparent var(--r),#000 calc(var(--r) + 2px));
+  animation:preOut .01s 12s forwards}
+@keyframes preOut{to{visibility:hidden;pointer-events:none}}
+.pre-box{display:flex;flex-direction:column;align-items:center;width:min(86vw,560px);margin-top:-4vh}
+.pre-svg{display:block;width:100%;height:auto;overflow:visible}
+.pre-svg .rt{fill:none;stroke:rgba(34,230,214,.18);stroke-width:2}
+.pre-svg .rp{fill:none;stroke:var(--teal);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p));transform:rotate(180deg);transform-origin:300px 190px;filter:drop-shadow(0 0 8px rgba(34,230,214,.9))}
+.dr{fill:rgba(34,230,214,0);stroke:var(--teal);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;
+  stroke-dashoffset:calc(100 - 100*clamp(0,calc((var(--p) - var(--s))/var(--w)),1));filter:drop-shadow(0 0 5px rgba(34,230,214,.75))}
+#pre.done .dr.body{fill:rgba(34,230,214,.16);transition:fill .45s}
+#pre.done .dr.wheel{fill:rgba(3,10,16,.9);transition:fill .45s}
+.scan{fill:var(--teal);transform:translateX(calc(118px + var(--p)*3.64px));opacity:clamp(0,calc((100 - var(--p))*.2),1);filter:drop-shadow(0 0 9px var(--teal))}
+#pre.done .scan{opacity:0}
+.pre-num{margin-top:clamp(10px,2.4vh,26px);display:flex;align-items:flex-start;gap:3px;font:300 clamp(2.4rem,9vw,3.8rem)/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pre-num span{font-size:.42em;color:var(--teal);margin-top:.2em}
+.pre-msg{margin:.9rem 0 0;font:400 .72rem var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--teal);min-height:1.2em;text-align:center}
+.pre-brand{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 5vh);text-align:center;font:300 .78rem var(--display);letter-spacing:.14em;color:var(--muted)}
+.pre-iris{position:fixed;z-index:101;left:50%;top:50%;width:0;height:0;translate:-50% -50%;border-radius:50%;pointer-events:none;border:2px solid var(--teal);box-shadow:0 0 40px rgba(34,230,214,.8),inset 0 0 40px rgba(34,230,214,.45);opacity:0}
